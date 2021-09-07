@@ -1,0 +1,121 @@
+{
+  "syncClaudeAiSkills": false,
+  "permissions": {
+    "allow": [
+      "WebSearch",
+      "WebFetch"
+    ],
+    "deny": [
+      "Read(//tmp/**)",
+      "Read(//proc/**)",
+      "Read(//sys/**)",
+      "Read(//opt/**)",
+      "Read(//srv/**)",
+      "Read(//boot/**)",
+      "Read(~/.ssh/**)",
+      "Read(~/.gnupg/**)",
+      "Read(~/.aws/**)",
+      "Read(~/.config/gh/**)",
+      "Read(~/.netrc)",
+      "Read(~/.password-store/**)",
+      "Read(~/.mozilla/**)",
+      "Read(~/.config/chromium/**)",
+      "Read(~/.local/share/keyrings/**)",
+      "Read(~/.local/share/nyxt/**)",
+      "Read(~/.local/share/qutebrowser/**)",
+      "Bash(gh*create)",
+      "Bash(git p*)"
+    ]
+  },
+  "model": "fable",
+  "disableClaudeAiConnectors": true,
+  "disableBundledSkills": true,
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "echo",
+            "args": [
+              "{\"hookSpecificOutput\":{\"hookEventName\":\"UserPromptSubmit\",\"additionalContext\":\"Before starting any work, research the task and report existing related work first, not after: purpose-built commands, the upstream commit, PR and issues behind a change, and whatever the people named in the task have published recently. Follow every pointer to its source before concluding something is unavailable; if a tool is blocked here, hand the user the exact command. A fix, mirror or recipe usually already exists.\"}}"
+            ]
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write|NotebookEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "~/.claude/hooks/test-suite-reminder.sh"
+          }
+        ]
+      },
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "~/.claude/hooks/cap-edit-size.sh"
+          }
+        ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "~/.claude/hooks/no-bare-cli-tools.sh"
+          }
+        ]
+      }
+    ]
+  },
+  "worktree": {
+    "baseRef": "head"
+  },
+  "statusLine": {
+    "type": "command",
+    "command": "~/.claude/statusline-command.k"
+  },
+  "enabledPlugins": {
+    "cc-plugin-you-should-know@builtin": false,
+    "cc-plugin-easel@builtin": false,
+    "cc-plugin-plugin-authoring@builtin": false
+  },
+  "outputStyle": "Concise",
+  "sandbox": {
+    "enabled": true,
+    "network": {
+      "allowedDomains": [
+        "github.com",
+        "api.github.com",
+        "codeload.github.com"
+      ],
+      "allowAllUnixSockets": true
+    },
+    "filesystem": {
+      "allowWrite": [
+        "~/.cache/nix"
+      ],
+      "denyRead": [
+        "/tmp/*"
+      ]
+    }
+  },
+  "askUserQuestionTimeout": "never",
+  "dialogExpiry": "never",
+  "tui": "fullscreen",
+  "prefersReducedMotion": true,
+  "editorMode": "vim",
+  "preferredNotifChannel": "terminal_bell",
+  "autoCompactEnabled": false,
+  "idleCompaction": false,
+  "switchModelsOnFlag": false,
+  "autoContinueAtUsageLimit": false,
+  "remoteControlAtStartup": false,
+  "useAutoModeDuringPlan": false
+}

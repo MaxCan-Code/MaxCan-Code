@@ -1,0 +1,4 @@
+:namespace _
+    ⎕se.(u←Dyalog.Utils) ⋄ ⎕se.(r←u.repObj) ⋄ ⎕se.(d←1 1 0 1∘u.disp) ⋄ #.⎕pw←¯1+2*15
+    ⎕se.(s←Dyalog.Array.Serialise)
+:endnamespace

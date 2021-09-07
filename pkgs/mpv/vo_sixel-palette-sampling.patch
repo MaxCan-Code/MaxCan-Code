@@ -1,0 +1,38 @@
+--- a/video/out/vo_sixel.c
++++ b/video/out/vo_sixel.c
+@@ -75,6 +75,10 @@
+ // is encoded.
+ #define SLICE_WARMUP 12
+ #define SLICE_TAIL 6
++// libsixel's histogram samples any image smaller than its max_sample only
++// every 6th pixel (quant.c computeHistogram: step = 6 * depth), so a palette
++// image must repeat each colour this many times or most of them are skipped.
++#define PALETTE_REP 6
+ 
+ // A horizontal part of the canvas, encoded as a sixel image of its own.
+ struct slice {
+@@ -447,16 +451,19 @@
+     // as it is, and the frame's palette replaces it afterwards.
+     int ncolors = sixel_dither_get_num_of_palette_colors(priv->dither);
+     unsigned char *palette = sixel_dither_get_palette(priv->dither);
+-    unsigned char buckets[SIXEL_PALETTE_MAX * 3];
++    unsigned char buckets[SIXEL_PALETTE_MAX * PALETTE_REP * 3];
+     for (int i = 0; i < ncolors; i++) {
+-        buckets[i * 3] = (i >> 5) << 5;
+-        buckets[i * 3 + 1] = ((i >> 2) & 7) << 5;
+-        buckets[i * 3 + 2] = (i & 3) << 6;
++        for (int r = 0; r < PALETTE_REP; r++) {
++            unsigned char *px = &buckets[(i * PALETTE_REP + r) * 3];
++            px[0] = (i >> 5) << 5;
++            px[1] = ((i >> 2) & 7) << 5;
++            px[2] = (i & 3) << 6;
++        }
+     }
+     SIXELSTATUS status = sixel_dither_new(&s->dither, ncolors, s->allocator);
+     if (SIXEL_FAILED(status))
+         return status;
+-    status = sixel_dither_initialize(s->dither, buckets, ncolors, 1,
++    status = sixel_dither_initialize(s->dither, buckets, ncolors * PALETTE_REP, 1,
+                                      SIXEL_PIXELFORMAT_RGB888,
+                                      LARGE_NORM, REP_CENTER_BOX, QUALITY_LOW);
+     if (SIXEL_FAILED(status))
